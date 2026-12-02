@@ -274,37 +274,3 @@ safeRun/
     └── logging/
 ```
 
-## Viva preparation
-
-A longer question-and-answer sheet is available in [`docs/VIVA.md`](docs/VIVA.md).
-
-**Why use `posix_spawn`?**  
-It provides a structured way to create a child process and configure its file descriptors and process-group attributes without constructing a shell command. It also avoids shell parsing of submission paths.
-
-**What does `wait4` do?**  
-It waits for a selected child process and returns its termination status plus a `rusage` structure containing CPU and memory accounting.
-
-**How is a timeout enforced?**  
-The parent measures elapsed wall time with a monotonic clock. It polls the child and its output pipes. When the deadline expires, it sends SIGKILL to the child's process group and reaps the direct child.
-
-**Why use a process group?**  
-A process group lets the parent signal the child and ordinary descendants together. It is better cleanup than killing only one PID, although a deliberately detached descendant may escape.
-
-**How are standard streams redirected?**  
-Spawn file actions duplicate the input file onto descriptor 0, stdout pipe onto descriptor 1, and stderr pipe onto descriptor 2.
-
-**How is memory measured?**  
-`wait4` returns `ru_maxrss`, the child's peak resident set size. On macOS this value is in bytes.
-
-**How does the worker pool work?**  
-The main thread submits test jobs to a bounded queue. Worker threads wait on a condition variable, remove jobs under a mutex, execute them outside the lock, and fulfill futures with results.
-
-**What is the producer-consumer relationship?**  
-The CLI/evaluator produces jobs; worker threads consume jobs. A mutex protects the queue and condition variables coordinate queue availability and capacity.
-
-**Is the worker pool the OS scheduler?**  
-No. SafeRun schedules application jobs onto its own worker threads. The macOS kernel scheduler decides when those threads run on CPU cores.
-
-**Why is this an OS project?**  
-Its central functionality depends on process creation, process lifecycle management, signals, file descriptors, process groups, resource accounting, resource limits, I/O multiplexing, threads, and synchronization primitives.
-# SafeRun

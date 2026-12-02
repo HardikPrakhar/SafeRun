@@ -1,0 +1,9 @@
+build/
+submissions/*
+!submissions/.gitkeep
+logs/*
+!logs/.gitkeep
+.DS_Store
+*.o
+*.a
+*.dylib
